@@ -1,0 +1,135 @@
+{
+  "assets": "../runs/Sports_and_Outdoors/prepared/assets.pt",
+  "splits": {
+    "train": "../dataset/processed/Sports_and_Outdoors/train.pt",
+    "val": "../dataset/processed/Sports_and_Outdoors/val.pt",
+    "test": "../dataset/processed/Sports_and_Outdoors/test.pt"
+  },
+  "output": "../runs/Sports_and_Outdoors",
+  "seed": 42,
+  "dense_source": {
+    "generator": "graph",
+    "ranker": "text"
+  },
+  "cpu_threads": 4,
+  "beam_size": 50,
+  "eval_batch_size": 256,
+  "generator": {
+    "max_history": 32,
+    "d_model": 128,
+    "d_ff": 512,
+    "num_heads": 4,
+    "d_kv": 32,
+    "encoder_layers": 4,
+    "decoder_layers": 4,
+    "dropout": 0.1,
+    "initializer_factor": 0.02
+  },
+  "ranker": {
+    "d_model": 128,
+    "hidden_dim": 256,
+    "num_heads": 4,
+    "num_layers": 2,
+    "d_ff": 256,
+    "dropout": 0.1,
+    "chunk_size": 512
+  },
+  "training": {
+    "g1": {
+      "epochs": 500,
+      "batch_size": 2048,
+      "lr": 0.005,
+      "warmup_epochs": 5,
+      "eval_every": 10,
+      "patience": 10,
+      "weight_decay": 0.00001,
+      "save_epochs": [100, 200, 300, 400]
+    },
+    "g2": {
+      "epochs": 200,
+      "batch_size": 2048,
+      "lr": 0.001,
+      "warmup_epochs": 3,
+      "eval_every": 10,
+      "patience": 10,
+      "weight_decay": 0.00001,
+      "save_epochs": [
+        100,
+        200
+      ]
+    },
+    "r1": {
+      "epochs": 50,
+      "batch_size": 256,
+      "lr": 0.001,
+      "warmup_epochs": 1,
+      "eval_every": 1,
+      "patience": 8,
+      "weight_decay": 0.00001
+    },
+    "r2": {
+      "epochs": 30,
+      "batch_size": 256,
+      "lr": 0.001,
+      "warmup_epochs": 1,
+      "eval_every": 1,
+      "patience": 10,
+      "weight_decay": 0.00001,
+      "backbone_lr": 0.0001
+    }
+  },
+  "dataset": {
+    "name": "Sports_and_Outdoors",
+    "raw": "../dataset/raw/Sports_and_Outdoors",
+    "processed": "../dataset/processed/Sports_and_Outdoors",
+    "spark_memory": "32g"
+  },
+  "preprocessing": {
+    "text": {
+      "model": "sentence-transformers/sentence-t5-xxl",
+      "batch_size": 4
+    },
+    "famae": {
+      "model": {
+        "d_model": 128,
+        "num_layers": 2,
+        "num_heads": 4,
+        "d_ff": 512,
+        "dropout": 0.1
+      },
+      "epochs": 500,
+      "batch_size": 2048,
+      "eval_batch_size": 128,
+      "lr": 0.001,
+      "eval_every": 1,
+      "patience": 10
+    },
+    "graph": {
+      "dimension": 512,
+      "topk": 100,
+      "reverse_window": 5,
+      "walk_length": 40,
+      "num_walks": 10,
+      "context_size": 3,
+      "negative_samples": 10,
+      "p": 2,
+      "q": 1,
+      "epochs": 150,
+      "steps_per_epoch": 4000,
+      "batch_size": 512,
+      "eval_batch_size": 128,
+      "lr": 0.002,
+      "l2_reg": 0.000001,
+      "eval_every": 3,
+      "patience": 8
+    },
+    "sid": {
+      "k1": 128,
+      "k2": 128,
+      "n_init": 10,
+      "max_iter": 300
+    }
+  },
+  "cache_shard_size": 5000,
+  "max_candidates": 160
+}
