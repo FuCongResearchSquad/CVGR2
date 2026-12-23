@@ -1,12 +1,12 @@
-# CVGR2
+# CVGR<sup>2</sup>
 
 This repository provides a PyTorch reference implementation of the models and training procedures described in our paper:
 
-> Zhongjin Zhang, Cong Fu, and Jiazhi Xia. **Exploiting Complementary Item Information for Generative Recommendation**.
+> Zhongjin Zhang, Cong Fu, and Jiazhi Xia. **[Exploiting Complementary Item Information for Generative Recommendation](https://arxiv.org/abs/2612.35385)**. arXiv, 2026.
 
 ## Paper & Resources
 
-- Paper (arXiv): Coming soon.
+- Paper: [arXiv:2612.35385](https://arxiv.org/abs/2612.35385) · [PDF](https://arxiv.org/pdf/2612.35385) · [BibTeX](#citation)
 - Dataset (Hugging Face): [PIIR/ReSID-dataset](https://huggingface.co/datasets/PIIR/ReSID-dataset)
 
 Our data processing, FAMAE representation learning, and GAOQ SID construction
@@ -14,15 +14,18 @@ build on [ReSID](https://github.com/FuCongResearchSquad/ReSID).
 
 ## Overview
 
-We propose **CVGR2** (Complementary-View Generative Recommendation and
-Re-Ranking), a framework that combines a multi-view generator and a
-history-aware re-ranker.
+We propose **CVGR<sup>2</sup>** (Complementary-View Generative Recommendation and
+Re-Ranking) for next-item recommendation. The generator retrieves candidates
+from three complementary views of each item. A history-aware re-ranker then
+scores the merged candidates against the user's interaction history.
 
-- **Multi-view generation.** Each item has three Semantic IDs (SIDs) derived
-  from user behavior, item text, and the item transition graph. An Interleaved
+- **Multi-view generation.** We independently quantize representations of
+  user behavior, item text, and the item transition graph to give each item
+  three Semantic IDs (SIDs). An Interleaved
   Temporal-View (ITV) encoder alternates between modeling user histories within
   each view and exchanging information across views. A separate decoder for
-  each view generates candidate items.
+  each view generates candidate SIDs. Dense item embeddings supplement the
+  SID inputs with fine-grained information lost during quantization.
 - **History-aware re-ranking.** For each candidate in the merged list,
   the re-ranker combines the item's relevance to the user's history with
   the scores and ranks assigned by the decoders.
@@ -224,8 +227,13 @@ as percentages.
 
 ## Main Results
 
-R@10 (%) reported in the paper on Amazon Reviews 2023. Sequential baselines use
-item-side information. Avg. Gain is the relative improvement of CVGR2 over each
+The paper reports a **23.06% relative improvement in mean Recall@10** over
+ReSID across ten Amazon Reviews 2023 datasets ([Table 1](https://arxiv.org/pdf/2612.35385#page=5)).
+**CVGR2-SUM** ranks items by summing their scores across decoders.
+**CVGR2** applies the history-aware re-ranker to the merged candidate set.
+
+The table reports R@10 (%). Sequential baselines use item-side information.
+Avg. Gain is the relative improvement of CVGR2 over each
 method in mean R@10 across the ten datasets. Best results are **bold** and
 second-best results are <u>underlined</u>.
 
@@ -243,6 +251,22 @@ second-best results are <u>underlined</u>.
 | ReSID | 6.4465 | 9.2664 | 5.1173 | 4.4072 | 4.8498 | 3.2309 | 3.9247 | 3.1703 | 3.5733 | 7.3707 | +23.06% |
 | CVGR2-SUM | **6.9530** | <u>9.9313</u> | **5.4181** | <u>4.7149</u> | <u>5.3648</u> | <u>3.5769</u> | <u>4.5406</u> | <u>3.3861</u> | <u>3.9225</u> | <u>8.6569</u> | +11.92% |
 | CVGR2 | <u>6.8936</u> | **11.4650** | <u>5.3805</u> | **5.1350** | **5.9505** | **3.9725** | **5.5959** | **3.8887** | **4.4748** | **10.4410** | -- |
+
+## Citation
+
+If you use CVGR2 in your research, please cite our paper:
+
+```bibtex
+@misc{zhang2026cvgr2,
+  title         = {Exploiting Complementary Item Information for Generative Recommendation},
+  author        = {Zhongjin Zhang and Cong Fu and Jiazhi Xia},
+  year          = {2026},
+  eprint        = {2612.35385},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.IR},
+  url           = {https://arxiv.org/abs/2612.35385}
+}
+```
 
 ## Acknowledgements
 
